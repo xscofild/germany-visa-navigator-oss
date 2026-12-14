@@ -1,0 +1,71 @@
+{
+  "documents": {
+    "cv-en.pdf": {"status": "analyzed", "kind": "cv", "pages": 1},
+    "cv-de.pdf": {"status": "analyzed", "kind": "cv", "pages": 1},
+    "degree.docx": {"status": "analyzed", "kind": "degree", "pages": null},
+    "course.docx": {"status": "analyzed", "kind": "course_certificate", "pages": null},
+    "german-scan.png": {"status": "analyzed", "kind": "language_certificate", "pages": 1},
+    "offer.docx": {"status": "analyzed", "kind": "job_offer", "pages": null},
+    "broken.pdf": {"status": "error"}
+  },
+  "education": {
+    "count": 1,
+    "fields": {
+      "education_type": "academic",
+      "qualification_name": "Bachelor of Science",
+      "institution": "Example Technical University (ETU)",
+      "field_of_study": "Applied Physics",
+      "study_country": "Austria",
+      "graduate_date": "2020-06-20",
+      "training_duration_years": 4.5,
+      "ects_credits": 240,
+      "study_period": "2016/2020"
+    },
+    "sources": ["cv-de.pdf", "cv-en.pdf", "degree.docx"]
+  },
+  "course": {
+    "count": 1,
+    "fields": {
+      "qualification_name": "QA Automation Course",
+      "institution": "Example Academy",
+      "study_period": "2020/2021",
+      "education_type": null
+    },
+    "sources": ["course.docx", "cv-de.pdf", "cv-en.pdf"]
+  },
+  "internship": {
+    "count": 1,
+    "fields": {"employer": "Example Studio", "start": "2021-09", "end": "2021-11"},
+    "roles": ["QA Intern", "QA-Praktikant"],
+    "sources": ["cv-de.pdf", "cv-en.pdf"]
+  },
+  "employment": {
+    "count": 2,
+    "fields": {"employer": "Example Devices Ltd", "start": "2022-01-01", "end": "2025-01-31"},
+    "incomplete": {"employer": "Example Laboratory", "start": "2019", "end": "2021", "missing_months": ["start", "end"]},
+    "roles": ["Systems Engineer", "Systemingenieur"],
+    "sources": ["cv-de.pdf", "cv-en.pdf"],
+    "initial_months": 49,
+    "completed_months": 64
+  },
+  "facts": {
+    "german_level": {"value": "B2", "sources": ["german-scan.png"], "basis": "record"},
+    "english_level": {"value": "B2", "sources": ["cv-en.pdf"], "basis": "claim"},
+    "gross_annual_salary_eur": {"value": 52320, "sources": ["offer.docx"], "basis": "record"},
+    "employer": {"value": "Musterwerk Nord GmbH", "sources": ["offer.docx"], "basis": "record"},
+    "job_title": {"value": "Softwareentwicklerin", "sources": ["offer.docx"], "basis": "record"}
+  },
+  "workflow": {
+    "credential_conflicts": [],
+    "confirmation_buttons": {"education": 1, "course": 1, "internship": 1, "experience": 2, "candidate": 5},
+    "initial_questions": ["age", "filing_abroad", "third_country_national"],
+    "confirmed_document_fields_requested_again": [],
+    "blue_card_final": "eligible",
+    "salary_requirement_final": "met",
+    "official_source": true,
+    "pdf_contains_blue_card": true,
+    "reset_clears_workspace": true,
+    "external_browser_requests": [],
+    "page_errors": []
+  }
+}

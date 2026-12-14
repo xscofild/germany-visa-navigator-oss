@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Локальный помощник для выбора визового маршрута в Германию">
+  <title>Germany Visa AI</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">К основному содержанию</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Germany Visa AI</div>
+      <div class="topbar-actions">
+        <span class="local-state"><span class="lock" aria-hidden="true"></span>Локальная обработка</span>
+        <label class="theme-option">Тема
+          <select id="theme" aria-label="Тема оформления">
+            <option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option>
+          </select>
+        </label>
+        <button id="reset" type="button" class="quiet-button" disabled>Очистить</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <header class="intro">
+      <h1>Ваш маршрут в Германию</h1>
+      <p>Загрузите документы, проверьте найденные сведения и получите план действий по подходящим визовым маршрутам.</p>
+    </header>
+
+    <ol id="steps" class="steps" aria-label="Этапы проверки">
+      <li><button type="button" data-step="upload" aria-current="step"><span>1</span>Документы</button></li>
+      <li><button type="button" data-step="analysis" disabled><span>2</span>Анализ</button></li>
+      <li><button type="button" data-step="review" disabled><span>3</span>Профиль</button></li>
+      <li><button type="button" data-step="results" disabled><span>4</span>Маршруты</button></li>
+    </ol>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <noscript><p class="notice">Для рабочего пространства нужен JavaScript.</p></noscript>
+
+    <section id="upload-panel" class="upload-layout panel" aria-labelledby="upload-title">
+      <div class="surface stage-surface">
+        <div class="stage-heading">
+          <h2 id="upload-title" tabindex="-1">Добавьте документы</h2>
+          <p>Начните с резюме или диплома. Остальные файлы можно добавить позже.</p>
+        </div>
+        <div id="drop-zone" class="drop-zone">
+          <span class="upload-glyph" aria-hidden="true"><span></span></span>
+          <label for="file-input" class="file-label">Выбрать файлы</label>
+          <input id="file-input" type="file" multiple disabled accept=".pdf,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp" aria-describedby="file-formats">
+          <span class="drop-hint">или перетащите их сюда</span>
+          <p id="file-formats" class="micro">PDF, DOCX, JPG, PNG, WEBP</p>
+        </div>
+        <ul id="document-list" class="document-list" aria-label="Добавленные документы"></ul>
+        <div class="stage-actions">
+          <span id="upload-status" class="micro" role="status"></span>
+          <button id="analyze" type="button" class="primary-button" disabled>Запустить анализ</button>
+        </div>
+      </div>
+      <aside class="document-guide" aria-labelledby="guide-title">
+        <div class="guide-icon" aria-hidden="true"><span></span></div>
+        <h2 id="guide-title">Что можно добавить</h2>
+        <ul class="guide-list">
+          <li><strong>Резюме и справки о работе</strong><span>Должности, обязанности и периоды работы.</span></li>
+          <li><strong>Диплом и приложение</strong><span>Учебное заведение, специальность и дата выпуска.</span></li>
+          <li><strong>Сертификат или договор</strong><span>Языковой уровень и условия работы.</span></li>
+        </ul>
+        <p class="guide-note">Документы обрабатываются на сервере приложения. Сервисы облачного ИИ не используются.</p>
+      </aside>
+    </section>
+
+    <section id="analysis-panel" class="surface stage-surface panel" aria-labelledby="analysis-title" hidden>
+      <div class="stage-heading">
+        <h2 id="analysis-title" tabindex="-1">Анализ документов</h2>
+        <p id="analysis-status" role="status"></p>
+      </div>
+      <progress id="analysis-progress" aria-label="Обработка файлов"></progress>
+      <ul id="analysis-documents" class="document-list" aria-label="Состояние обработки файлов"></ul>
+      <div class="stage-actions">
+        <button id="analysis-back" type="button" class="secondary-button">К документам</button>
+        <button id="analysis-next" type="button" class="primary-button" disabled>Проверить сведения</button>
+      </div>
+    </section>
+
+    <section id="review-panel" class="panel" aria-labelledby="review-title" hidden>
+      <div class="surface stage-surface review-evidence">
+        <div class="stage-heading">
+          <h2 id="review-title" tabindex="-1">Ваш профиль</h2>
+          <p>Сведения из документов и ваши уточнения.</p>
+        </div>
+        <div id="profile-summary"></div>
+        <div id="profile-goal" class="question-actions"></div>
+        <details id="profile-detail" class="disclosure">
+        <summary>Все сведения и источники</summary>
+        <div id="conflict-list"></div>
+        <div id="candidate-list" class="candidate-list"></div>
+        <div id="bulk-review" class="question-actions" hidden></div>
+        <section id="education-section" class="subsection" aria-labelledby="education-title" hidden>
+          <h3 id="education-title">Образование</h3>
+          <div id="education-list" class="candidate-list"></div>
+        </section>
+        <section id="course-section" class="subsection" aria-labelledby="course-title" hidden>
+          <h3 id="course-title">Профессиональные курсы</h3>
+          <div id="course-list" class="candidate-list"></div>
+        </section>
+        <section id="internship-section" class="subsection" aria-labelledby="internship-title" hidden>
+          <h3 id="internship-title">Стажировки</h3>
+          <div id="internship-list" class="candidate-list"></div>
+        </section>
+        <section id="experience-section" class="subsection" aria-labelledby="experience-title" hidden>
+          <h3 id="experience-title">Профессиональный опыт</h3>
+          <p>Пересекающиеся подтверждённые периоды учитываются один раз.</p>
+          <div id="experience-list" class="candidate-list"></div>
+        </section>
+        <details id="analysis-details" class="disclosure">
+          <summary>Состояние документов</summary>
+          <ul id="analysis-summary" class="document-list"></ul>
+        </details>
+        </details>
+      </div>
+      <section id="questions-section" class="surface stage-surface" aria-labelledby="questions-title" hidden>
+        <div id="question-heading" class="stage-heading">
+          <h3 id="questions-title" tabindex="-1">Что нужно уточнить</h3>
+          <p>Эти ответы влияют на показанные маршруты.</p>
+        </div>
+        <form id="question-form">
+          <div id="question-list" class="questions-grid"></div>
+          <div id="question-groups"></div>
+          <div id="question-actions" class="question-actions" hidden>
+            <button type="submit" class="secondary-button">Сохранить ответы</button>
+            <span id="question-feedback" class="micro" role="status"></span>
+          </div>
+        </form>
+      </section>
+      <div class="stage-actions standalone-actions">
+        <button id="review-back" type="button" class="secondary-button">К документам</button>
+        <button id="review-next" type="button" class="primary-button">К маршрутам</button>
+      </div>
+    </section>
+
+    <section id="results-panel" class="panel" aria-labelledby="results-title" hidden>
+      <div class="surface stage-surface result-heading">
+        <div class="stage-heading">
+          <h2 id="results-title" tabindex="-1">Ваши визовые маршруты</h2>
+          <p id="assessment-note"></p>
+        </div>
+        <div class="pdf-actions">
+          <label for="pdf-format" class="micro">Формат PDF</label>
+          <select id="pdf-format" class="form-control">
+            <option value="short" selected>Краткий</option>
+            <option value="full">Полный</option>
+          </select>
+          <button id="pdf" type="button" class="primary-button">Сохранить PDF</button>
+        </div>
+      </div>
+      <p id="scope-note" class="notice" hidden></p>
+      <p class="micro">Оценка учитывает ваши ответы. Для подачи ведомство проверяет документы и доказательства по каждому условию.</p>
+      <details id="threshold-schedule" class="surface stage-surface"></details>
+      <div id="route-list" class="route-list"></div>
+      <details id="sources-section" class="surface stage-surface" hidden>
+        <summary>Официальные сервисы</summary>
+        <ul id="source-list" class="source-list"></ul>
+      </details>
+      <div class="stage-actions standalone-actions">
+        <button id="results-back" type="button" class="secondary-button">К проверке сведений</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <p>Предварительная оценка. Решение о выдаче визы принимает компетентное ведомство.</p>
+      <a href="https://digital.diplo.de/" target="_blank" rel="noopener noreferrer">Консульский портал</a>
+    </div>
+  </footer>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Очистить рабочее пространство?</h2>
+      <p>Файлы, найденные сведения и ответы будут удалены из этой сессии.</p>
+      <div class="stage-actions">
+        <button value="cancel" class="secondary-button" autofocus>Отмена</button>
+        <button value="reset" class="danger-button">Очистить данные</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <h2 id="edit-title">Исправить сведения</h2>
+      <p>Правка будет отмечена как внесённая вами. Выдержка из документа сохранится.</p>
+      <div id="edit-fields" class="questions-grid"></div>
+      <p id="edit-error" class="document-error" role="alert" hidden></p>
+      <div class="stage-actions">
+        <button id="edit-cancel" type="button" class="secondary-button">Отмена</button>
+        <button id="edit-save" type="submit" class="primary-button">Сохранить правку</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

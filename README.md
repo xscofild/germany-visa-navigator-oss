@@ -27,4 +27,7 @@ If port 8013 is occupied, pick another free loopback port. Do not bind to a publ
 
 ## Status
 
-Private release candidate, not approved for public deployment or distribution. See THIRD_PARTY_NOTICES.md for dependencies. Project-owned source is licensed under GNU AGPL version 3 only (SPDX: AGPL-3.0-only); see LICENSE. Third-party components retain their own terms; see THIRD_PARTY_NOTICES.md. This candidate is not yet a publicly released deployment. For any covered modified version offered over a network, give its users a prominent, free link to the corresponding source of that version.
+Public source release for local evaluation with synthetic documents only. No public deployment is provided. See THIRD_PARTY_NOTICES.md for dependencies. Project-owned source is licensed under GNU AGPL version 3 only (SPDX: AGPL-3.0-only); see LICENSE. Third-party components retain their own terms; see THIRD_PARTY_NOTICES.md. For any covered modified version offered over a network, give its users a prominent, free link to the corresponding source of that version.
+## Continuous integration
+
+The public workflow runs tests for route rules, evidence handling, local authentication and PDF export using synthetic data. Live OCR and model UAT are separate local checks and are not represented by the public CI status.
